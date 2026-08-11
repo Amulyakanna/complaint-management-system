@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NagarSeva — Smart Complaint Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --pri: #1B4F72;
+  --pri-lt: #2E86C1;
+  --pri-xlt: #EBF5FB;
+  --acc: #F39C12;
+  --acc-lt: #FEF9E7;
+  --grn: #1E8449;
+  --grn-lt: #E9F7EF;
+  --red: #C0392B;
+  --red-lt: #FDEDEC;
+  --org: #D35400;
+  --org-lt: #FEF5E7;
+  --gray-1: #F4F6F9;
+  --gray-2: #E8ECF0;
+  --gray-3: #BDC3C7;
+  --gray-4: #7F8C8D;
+  --gray-5: #2C3E50;
+  --white: #FFFFFF;
+  --shadow: 0 2px 12px rgba(27,79,114,0.10);
+  --shadow-lg: 0 8px 32px rgba(27,79,114,0.15);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --sidebar-w: 240px;
+  --font: 'DM Sans', sans-serif;
+  --font-d: 'DM Serif Display', serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); background: var(--gray-1); color: var(--gray-5); font-size: 15px; line-height: 1.6; }
+a { text-decoration: none; color: inherit; }
+button { cursor: pointer; font-family: var(--font); border: none; }
+input, select, textarea { font-family: var(--font); }
+
+/* ── PAGES ── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── NAV ── */
+#landing-nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(255,255,255,0.95); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--gray-2);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2rem; height: 64px;
+}
+.nav-brand { display: flex; align-items: center; gap: 10px; }
+.nav-brand .logo { width: 36px; height: 36px; background: var(--pri); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 18px; }
+.nav-brand span { font-size: 20px; font-weight: 600; color: var(--pri); }
+.nav-links { display: flex; gap: 2rem; align-items: center; }
+.nav-links a { color: var(--gray-5); font-size: 14px; font-weight: 500; transition: color .2s; }
+.nav-links a:hover { color: var(--pri); }
+.nav-btns { display: flex; gap: 10px; }
+.btn { padding: 8px 20px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500; transition: all .2s; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; }
+.btn-outline { background: transparent; border: 1.5px solid var(--pri); color: var(--pri); }
+.btn-outline:hover { background: var(--pri); color: white; }
+.btn-pri { background: var(--pri); color: white; }
+.btn-pri:hover { background: var(--pri-lt); transform: translateY(-1px); box-shadow: var(--shadow); }
+.btn-acc { background: var(--acc); color: white; }
+.btn-acc:hover { background: #E67E22; transform: translateY(-1px); }
+.btn-grn { background: var(--grn); color: white; }
+.btn-grn:hover { background: #27AE60; }
+.btn-red { background: var(--red); color: white; font-size: 13px; padding: 6px 14px; }
+.btn-red:hover { background: #E74C3C; }
+.btn-lg { padding: 14px 32px; font-size: 16px; border-radius: var(--radius); }
+.btn-sm { padding: 6px 14px; font-size: 13px; }
+
+/* ── LANDING HERO ── */
+#landing { min-height: 100vh; }
+.hero {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0D2B45 0%, #1B4F72 40%, #2E86C1 100%);
+  display: flex; align-items: center; justify-content: center;
+  text-align: center; padding: 100px 2rem 4rem; position: relative; overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.hero-content { position: relative; max-width: 750px; }
+.hero-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); color: white; padding: 6px 16px; border-radius: 30px; font-size: 13px; font-weight: 500; margin-bottom: 1.5rem; }
+.hero h1 { font-family: var(--font-d); font-size: 3.5rem; color: white; line-height: 1.15; margin-bottom: 1.2rem; }
+.hero h1 span { color: var(--acc); font-style: italic; }
+.hero p { font-size: 1.1rem; color: rgba(255,255,255,0.8); max-width: 550px; margin: 0 auto 2.5rem; }
+.hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+.hero-stats { display: flex; gap: 2rem; justify-content: center; margin-top: 3rem; flex-wrap: wrap; }
+.hero-stat { text-align: center; }
+.hero-stat .num { font-size: 2rem; font-weight: 700; color: white; font-family: var(--font-d); }
+.hero-stat .lbl { font-size: 13px; color: rgba(255,255,255,0.7); }
+
+/* ── SECTIONS ── */
+.section { padding: 5rem 2rem; }
+.section-alt { background: white; }
+.container { max-width: 1100px; margin: 0 auto; }
+.section-title { text-align: center; margin-bottom: 3rem; }
+.section-title h2 { font-family: var(--font-d); font-size: 2.2rem; color: var(--pri); margin-bottom: 0.5rem; }
+.section-title p { color: var(--gray-4); max-width: 500px; margin: 0 auto; }
+.section-tag { display: inline-block; background: var(--pri-xlt); color: var(--pri); padding: 4px 14px; border-radius: 30px; font-size: 12px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 0.8rem; }
+
+/* ── SERVICES GRID ── */
+.services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.5rem; }
+.service-card {
+  background: white; border-radius: var(--radius); padding: 2rem 1.5rem; text-align: center;
+  border: 1px solid var(--gray-2); transition: all .3s; cursor: pointer;
+}
+.service-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); border-color: var(--pri-lt); }
+.svc-icon { width: 56px; height: 56px; border-radius: 14px; margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.service-card h4 { font-size: 14px; font-weight: 600; color: var(--gray-5); margin-bottom: 0.3rem; }
+.service-card p { font-size: 12px; color: var(--gray-4); }
+
+/* ── STATS BANNER ── */
+.stats-banner { background: var(--pri); padding: 4rem 2rem; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 2rem; max-width: 1000px; margin: 0 auto; }
+.stat-box { text-align: center; color: white; }
+.stat-box .n { font-family: var(--font-d); font-size: 2.8rem; color: var(--acc); }
+.stat-box .l { font-size: 14px; opacity: 0.85; margin-top: 4px; }
+
+/* ── HOW IT WORKS ── */
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; }
+.step { text-align: center; }
+.step-num { width: 52px; height: 52px; background: var(--pri); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; margin: 0 auto 1rem; font-family: var(--font-d); }
+.step h4 { font-weight: 600; margin-bottom: 0.4rem; }
+.step p { font-size: 13px; color: var(--gray-4); }
+
+/* ── FOOTER ── */
+.footer { background: var(--gray-5); color: rgba(255,255,255,0.7); padding: 3rem 2rem 1.5rem; }
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 3rem; max-width: 1100px; margin: 0 auto 2rem; }
+.footer h4 { color: white; font-size: 15px; font-weight: 600; margin-bottom: 1rem; }
+.footer ul { list-style: none; }
+.footer ul li { margin-bottom: 0.5rem; font-size: 13px; }
+.footer ul li a:hover { color: var(--acc); }
+.footer-bottom { text-align: center; font-size: 12px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1.5rem; }
+
+/* ── AUTH MODAL ── */
+.modal-bg {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5); z-index: 200;
+  align-items: center; justify-content: center; padding: 1rem;
+}
+.modal-bg.show { display: flex; }
+.modal {
+  background: white; border-radius: var(--radius); padding: 2.5rem;
+  width: 100%; max-width: 450px; position: relative;
+  animation: modalIn .3s ease;
+}
+@keyframes modalIn { from { opacity:0; transform: scale(0.95) translateY(10px); } to { opacity:1; transform: none; } }
+.modal-close { position: absolute; top: 1rem; right: 1rem; background: var(--gray-2); border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+.modal-close:hover { background: var(--gray-3); }
+.modal h2 { font-family: var(--font-d); font-size: 1.7rem; color: var(--pri); margin-bottom: 0.3rem; }
+.modal p.sub { color: var(--gray-4); font-size: 13px; margin-bottom: 1.5rem; }
+.form-group { margin-bottom: 1.2rem; }
+.form-group label { display: block; font-size: 13px; font-weight: 500; color: var(--gray-5); margin-bottom: 6px; }
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%; padding: 10px 14px; border: 1.5px solid var(--gray-2);
+  border-radius: var(--radius-sm); font-size: 14px; outline: none; transition: border .2s;
+  background: white;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--pri-lt); }
+.form-group textarea { resize: vertical; min-height: 100px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.auth-switch { text-align: center; margin-top: 1.2rem; font-size: 13px; color: var(--gray-4); }
+.auth-switch a { color: var(--pri); font-weight: 500; cursor: pointer; }
+.tab-btns { display: flex; gap: 0; border: 1.5px solid var(--gray-2); border-radius: var(--radius-sm); overflow: hidden; margin-bottom: 1.5rem; }
+.tab-btn { flex: 1; padding: 8px; font-size: 13px; font-weight: 500; background: white; border: none; cursor: pointer; color: var(--gray-4); transition: all .2s; }
+.tab-btn.active { background: var(--pri); color: white; }
+.err { background: var(--red-lt); color: var(--red); padding: 10px 14px; border-radius: var(--radius-sm); font-size: 13px; margin-bottom: 1rem; display: none; }
+.err.show { display: block; }
+.succ { background: var(--grn-lt); color: var(--grn); padding: 10px 14px; border-radius: var(--radius-sm); font-size: 13px; margin-bottom: 1rem; display: none; }
+.succ.show { display: block; }
+
+/* ── APP LAYOUT ── */
+#app { display: none; min-height: 100vh; }
+#app.active { display: flex; }
+.sidebar {
+  width: var(--sidebar-w); background: white; border-right: 1px solid var(--gray-2);
+  display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 50;
+  transition: transform .3s;
+}
+.sidebar-brand { padding: 1.5rem; border-bottom: 1px solid var(--gray-2); display: flex; align-items: center; gap: 10px; }
+.sidebar-brand .logo { width: 36px; height: 36px; background: var(--pri); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 16px; }
+.sidebar-brand span { font-weight: 700; color: var(--pri); font-size: 16px; }
+.sidebar-user { padding: 1.2rem; border-bottom: 1px solid var(--gray-2); }
+.user-avatar { width: 38px; height: 38px; background: var(--pri-xlt); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--pri); font-size: 15px; }
+.sidebar-user .meta { display: flex; align-items: center; gap: 10px; }
+.sidebar-user .info { flex: 1; min-width: 0; }
+.sidebar-user .name { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sidebar-user .role { font-size: 11px; color: var(--gray-4); }
+.sidebar-nav { flex: 1; padding: 1rem 0; overflow-y: auto; }
+.nav-section { padding: 0.5rem 1rem 0.25rem; font-size: 11px; font-weight: 600; color: var(--gray-3); letter-spacing: 0.8px; text-transform: uppercase; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 1.2rem; color: var(--gray-4); font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: all .2s; border-left: 3px solid transparent; position: relative;
+}
+.nav-item:hover { background: var(--gray-1); color: var(--gray-5); }
+.nav-item.active { background: var(--pri-xlt); color: var(--pri); border-left-color: var(--pri); }
+.nav-item i { width: 18px; text-align: center; font-size: 15px; }
+.nav-badge { background: var(--red); color: white; font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 10px; margin-left: auto; }
+.sidebar-footer { padding: 1rem; border-top: 1px solid var(--gray-2); }
+.main-content { margin-left: var(--sidebar-w); flex: 1; min-width: 0; }
+.topbar {
+  background: white; border-bottom: 1px solid var(--gray-2);
+  padding: 0 1.5rem; height: 60px; display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 40;
+}
+.topbar h2 { font-size: 17px; font-weight: 600; }
+.topbar-right { display: flex; align-items: center; gap: 1rem; }
+.notif-btn { position: relative; background: none; border: none; font-size: 18px; color: var(--gray-4); cursor: pointer; padding: 6px; }
+.notif-dot { position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; background: var(--red); border-radius: 50%; border: 2px solid white; }
+.content-area { padding: 1.5rem; }
+
+/* ── DASHBOARD CARDS ── */
+.cards-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.2rem; margin-bottom: 1.5rem; }
+.kpi-card {
+  background: white; border-radius: var(--radius); padding: 1.5rem;
+  border: 1px solid var(--gray-2); display: flex; flex-direction: column; gap: 0.5rem;
+}
+.kpi-card .kpi-top { display: flex; align-items: center; justify-content: space-between; }
+.kpi-card .kpi-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.kpi-card .kpi-num { font-family: var(--font-d); font-size: 2.2rem; font-weight: 400; color: var(--gray-5); }
+.kpi-card .kpi-lbl { font-size: 13px; color: var(--gray-4); font-weight: 500; }
+.kpi-card .kpi-trend { font-size: 12px; color: var(--grn); display: flex; align-items: center; gap: 4px; }
+
+/* ── TABLE ── */
+.table-card { background: white; border-radius: var(--radius); border: 1px solid var(--gray-2); overflow: hidden; }
+.table-header { padding: 1.2rem 1.5rem; border-bottom: 1px solid var(--gray-2); display: flex; align-items: center; justify-content: space-between; }
+.table-header h3 { font-size: 15px; font-weight: 600; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { background: var(--gray-1); font-size: 12px; font-weight: 600; color: var(--gray-4); text-transform: uppercase; letter-spacing: 0.5px; padding: 10px 16px; text-align: left; white-space: nowrap; }
+td { padding: 12px 16px; font-size: 13px; border-bottom: 1px solid var(--gray-2); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--gray-1); }
+
+/* ── STATUS BADGES ── */
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 30px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.badge-pending { background: #FEF3C7; color: #92400E; }
+.badge-assigned { background: #DBEAFE; color: #1E40AF; }
+.badge-inprogress { background: #E0E7FF; color: #3730A3; }
+.badge-resolved { background: var(--grn-lt); color: #166534; }
+.badge-category { background: var(--pri-xlt); color: var(--pri); }
+
+/* ── COMPLAINT FORM ── */
+.complaint-form { background: white; border-radius: var(--radius); border: 1px solid var(--gray-2); padding: 2rem; max-width: 700px; }
+.complaint-form h3 { font-family: var(--font-d); font-size: 1.5rem; color: var(--pri); margin-bottom: 1.5rem; }
+.upload-area { border: 2px dashed var(--gray-3); border-radius: var(--radius-sm); padding: 2rem; text-align: center; cursor: pointer; transition: border .2s; background: var(--gray-1); }
+.upload-area:hover { border-color: var(--pri-lt); background: var(--pri-xlt); }
+.upload-area i { font-size: 2rem; color: var(--gray-3); margin-bottom: 0.5rem; display: block; }
+.upload-area p { font-size: 13px; color: var(--gray-4); }
+.complaint-id-box { background: var(--pri-xlt); border: 1px solid var(--pri-lt); border-radius: var(--radius-sm); padding: 10px 16px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--pri); font-weight: 600; }
+
+/* ── TRACKING ── */
+.track-box { background: white; border-radius: var(--radius); border: 1px solid var(--gray-2); padding: 2rem; max-width: 600px; }
+.timeline { padding: 1rem 0; }
+.tl-item { display: flex; gap: 1rem; padding-bottom: 1.5rem; position: relative; }
+.tl-item:last-child { padding-bottom: 0; }
+.tl-item::before { content: ''; position: absolute; left: 18px; top: 36px; bottom: 0; width: 2px; background: var(--gray-2); }
+.tl-item:last-child::before { display: none; }
+.tl-dot { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+.tl-dot.done { background: var(--grn); color: white; }
+.tl-dot.active { background: var(--pri); color: white; }
+.tl-dot.pending { background: var(--gray-2); color: var(--gray-4); }
+.tl-content h5 { font-weight: 600; font-size: 14px; margin-bottom: 2px; }
+.tl-content p { font-size: 12px; color: var(--gray-4); }
+
+/* ── CHARTS ── */
+.charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+.chart-card { background: white; border-radius: var(--radius); border: 1px solid var(--gray-2); padding: 1.5rem; }
+.chart-card h3 { font-size: 14px; font-weight: 600; margin-bottom: 1.5rem; color: var(--gray-5); }
+
+/* ── SEARCH ── */
+.search-bar { display: flex; gap: 0; border: 1.5px solid var(--gray-2); border-radius: var(--radius-sm); overflow: hidden; background: white; }
+.search-bar input { flex: 1; border: none; padding: 10px 14px; font-size: 14px; outline: none; }
+.search-bar button { background: var(--pri); color: white; border: none; padding: 0 18px; cursor: pointer; }
+.filter-row { display: flex; gap: 0.8rem; flex-wrap: wrap; align-items: center; margin-bottom: 1.2rem; }
+.filter-row select { padding: 8px 12px; border: 1.5px solid var(--gray-2); border-radius: var(--radius-sm); font-size: 13px; background: white; outline: none; }
+
+/* ── PROFILE / DETAIL CARDS ── */
+.detail-card { background: white; border-radius: var(--radius); border: 1px solid var(--gray-2); padding: 1.5rem; margin-bottom: 1.2rem; }
+.detail-card h4 { font-size: 15px; font-weight: 600; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--gray-2); }
+.detail-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; border-bottom: 1px solid var(--gray-2); }
+.detail-row:last-child { border-bottom: none; }
+.detail-row .lbl { color: var(--gray-4); }
+.detail-row .val { font-weight: 500; }
+
+/* ── TOAST ── */
+#toast {
+  position: fixed; bottom: 2rem; right: 2rem; z-index: 1000;
+  background: var(--gray-5); color: white; padding: 12px 20px;
+  border-radius: var(--radius-sm); font-size: 13px;
+  display: none; align-items: center; gap: 10px; max-width: 320px;
+  box-shadow: var(--shadow-lg);
+}
+#toast.show { display: flex; animation: toastIn .3s ease; }
+#toast.success { background: var(--grn); }
+#toast.error { background: var(--red); }
+@keyframes toastIn { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: none; } }
+
+/* ── EMPTY STATE ── */
+.empty-state { text-align: center; padding: 3rem; color: var(--gray-4); }
+.empty-state i { font-size: 3rem; margin-bottom: 1rem; display: block; opacity: 0.3; }
+.empty-state p { font-size: 14px; }
+
+/* ── PROGRESS ── */
+.progress-bar { background: var(--gray-2); border-radius: 10px; height: 8px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 10px; transition: width .8s ease; }
+
+/* ── MOBILE TOGGLE ── */
+.mobile-nav-toggle { display: none; background: none; border: none; font-size: 20px; cursor: pointer; color: var(--gray-5); }
+.sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 49; }
+
+/* ── DARK MODE ── */
+body.dark {
+  --gray-1: #1a1d23; --gray-2: #2a2e38; --gray-3: #3d4250;
+  --gray-4: #8b95a5; --gray-5: #e8ecf4; --white: #242830;
+  --pri-xlt: #1a2a3d; --acc-lt: #2d2510;
+  --grn-lt: #132519; --red-lt: #2a1515; --org-lt: #2d1f0d;
+}
+body.dark .sidebar, body.dark .topbar, body.dark .complaint-form,
+body.dark .table-card, body.dark .chart-card, body.dark .kpi-card,
+body.dark .track-box, body.dark .detail-card, body.dark .modal { background: #242830; border-color: var(--gray-2); }
+body.dark table th { background: #1a1d23; }
+body.dark .sidebar-brand .logo { opacity: 0.9; }
+body.dark #landing-nav { background: rgba(26,29,35,0.95); border-color: var(--gray-2); }
+body.dark .service-card { background: #242830; border-color: var(--gray-2); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: none; }
+  .sidebar-overlay.show { display: block; }
+  .main-content { margin-left: 0; }
+  .mobile-nav-toggle { display: block; }
+  .charts-row { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 2.2rem; }
+  .nav-links { display: none; }
+  .footer-grid { grid-template-columns: 1fr; gap: 2rem; }
+  .form-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .cards-row { grid-template-columns: 1fr 1fr; }
+  .hero h1 { font-size: 1.8rem; }
+  .hero-stats { gap: 1rem; }
+  .content-area { padding: 1rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── LANDING PAGE ── -->
+<div id="landing" class="page active">
+  <nav id="landing-nav">
+    <div class="nav-brand">
+      <div class="logo"><i class="fas fa-city"></i></div>
+      <span>NagarSeva</span>
+    </div>
+    <div class="nav-links">
+      <a href="#about-section">About</a>
+      <a href="#services-section">Services</a>
+      <a href="#how-section">How It Works</a>
+      <a href="#contact-section">Contact</a>
+    </div>
+    <div class="nav-btns">
+      <button class="btn btn-outline" onclick="showModal('loginModal')"><i class="fas fa-sign-in-alt"></i> Login</button>
+      <button class="btn btn-pri" onclick="showModal('registerModal')">Register</button>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge"><i class="fas fa-shield-alt"></i> Smart Municipal Services</div>
+      <h1>Your City's Voice,<br><span>Heard & Resolved</span></h1>
+      <p>Register complaints for municipal issues, track real-time progress, and help build a cleaner, smarter city together.</p>
+      <div class="hero-btns">
+        <button class="btn btn-acc btn-lg" onclick="showModal('registerModal')"><i class="fas fa-plus-circle"></i> Register Complaint</button>
+        <button class="btn btn-outline btn-lg" style="color:white;border-color:rgba(255,255,255,0.5)" onclick="showPage('track-standalone')"><i class="fas fa-search"></i> Track Complaint</button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="num">1,248</div><div class="lbl">Complaints Resolved</div></div>
+        <div class="hero-stat"><div class="num">98%</div><div class="lbl">Satisfaction Rate</div></div>
+        <div class="hero-stat"><div class="num">48h</div><div class="lbl">Avg. Resolution Time</div></div>
+        <div class="hero-stat"><div class="num">12</div><div class="lbl">Service Categories</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="about-section">
+    <div class="container">
+      <div class="section-title">
+        <div class="section-tag">About NagarSeva</div>
+        <h2>Bridging Citizens & Administration</h2>
+        <p>A modern digital platform to make your municipality responsive, transparent and accountable to every citizen.</p>
+      </div>
+      <div class="steps" id="how-section">
+        <div class="step"><div class="step-num">1</div><h4>Register Issue</h4><p>Submit your complaint with photos and location details in under 2 minutes.</p></div>
+        <div class="step"><div class="step-num">2</div><h4>Get Ticket ID</h4><p>Receive a unique complaint ID instantly for future reference and tracking.</p></div>
+        <div class="step"><div class="step-num">3</div><h4>Assignment</h4><p>Our system routes the complaint to the right department worker automatically.</p></div>
+        <div class="step"><div class="step-num">4</div><h4>Resolved!</h4><p>Track progress in real-time and get notified when your issue is resolved.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="services-section">
+    <div class="container">
+      <div class="section-title">
+        <div class="section-tag">Categories</div>
+        <h2>Complaint Categories We Handle</h2>
+        <p>From garbage collection to street lights — we cover all municipal service issues.</p>
+      </div>
+      <div class="services-grid">
+        <div class="service-card"><div class="svc-icon" style="background:#FEF3C7"><i class="fas fa-trash" style="color:#D97706"></i></div><h4>Garbage Issue</h4><p>Overflow, missed collection</p></div>
+        <div class="service-card"><div class="svc-icon" style="background:#DBEAFE"><i class="fas fa-tint" style="color:#2563EB"></i></div><h4>Water Leakage</h4><p>Pipe burst, water wastage</p></div>
+        <div class="service-card"><div class="svc-icon" style="background:#E0E7FF"><i class="fas fa-water" style="color:#4F46E5"></i></div><h4>Drainage Problem</h4><p>Blockage, flooding issues</p></div>
+        <div class="service-card"><div class="svc-icon" style="background:#FCE7F3"><i class="fas fa-road" style="color:#BE185D"></i></div><h4>Road Damage</h4><p>Potholes, broken roads</p></div>
+        <div class="service-card"><div class="svc-icon" style="background:#FEF3C7"><i class="fas fa-street-view" style="color:#D97706"></i></div><h4>Street Light Issue</h4><p>Faulty or missing lights</p></div>
+        <div class="service-card"><div class="svc-icon" style="background:var(--grn-lt)"><i class="fas fa-broom" style="color:var(--grn)"></i></div><h4>Public Sanitation</h4><p>Unclean public areas</p></div>
+        <div class="service-card"><div class="svc-icon" style="background:var(--gray-1)"><i class="fas fa-ellipsis-h" style="color:var(--gray-4)"></i></div><h4>Other Issues</h4><p>Any other civic problem</p></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="stats-banner">
+    <div class="stats-grid">
+      <div class="stat-box"><div class="n">1,248</div><div class="l">Total Complaints Resolved</div></div>
+      <div class="stat-box"><div class="n">342</div><div class="l">Active Cases This Month</div></div>
+      <div class="stat-box"><div class="n">89</div><div class="l">Municipal Workers</div></div>
+      <div class="stat-box"><div class="n">48h</div><div class="l">Average Resolution Time</div></div>
+    </div>
+  </div>
+
+  <footer class="footer" id="contact-section">
+    <div class="footer-grid">
+      <div>
+        <h4>🏙 NagarSeva</h4>
+        <p style="font-size:13px;margin-bottom:1rem">Smart Complaint Management System for Municipal Services. Empowering citizens to build better cities.</p>
+        <p style="font-size:12px">📧 support@nagarseva.gov.in<br>📞 1800-200-1234 (Toll Free)</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="#" onclick="showModal('registerModal')">Register Complaint</a></li>
+          <li><a href="#" onclick="showPage('track-standalone')">Track Complaint</a></li>
+          <li><a href="#" onclick="showModal('loginModal')">Citizen Login</a></li>
+          <li><a href="#" onclick="showAdminLogin()">Admin Login</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Services</h4>
+        <ul>
+          <li><a href="#">Garbage Collection</a></li>
+          <li><a href="#">Water Supply</a></li>
+          <li><a href="#">Road Maintenance</a></li>
+          <li><a href="#">Street Lighting</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 NagarSeva — Smart Municipal Services. Built for B.Tech Community Service Project.</p>
+    </div>
+  </footer>
+</div>
+
+<!-- ── TRACK STANDALONE ── -->
+<div id="track-standalone" class="page">
+  <nav id="landing-nav" style="position:fixed">
+    <div class="nav-brand"><div class="logo"><i class="fas fa-city"></i></div><span>NagarSeva</span></div>
+    <button class="btn btn-outline" onclick="showPage('landing')"><i class="fas fa-arrow-left"></i> Back</button>
+  </nav>
+  <div style="padding:100px 2rem 4rem;max-width:600px;margin:0 auto">
+    <div class="track-box">
+      <h3 style="font-family:var(--font-d);font-size:1.7rem;color:var(--pri);margin-bottom:0.4rem">Track Your Complaint</h3>
+      <p style="color:var(--gray-4);font-size:13px;margin-bottom:1.5rem">Enter your complaint ID to view real-time status updates.</p>
+      <div class="search-bar" style="margin-bottom:1.5rem">
+        <input type="text" id="track-id-input" placeholder="e.g. CMP-20250001" style="border:none;outline:none">
+        <button onclick="trackComplaint()"><i class="fas fa-search"></i></button>
+      </div>
+      <div id="track-result"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── LOGIN MODAL ── -->
+<div class="modal-bg" id="loginModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('loginModal')"><i class="fas fa-times"></i></button>
+    <h2>Welcome Back</h2>
+    <p class="sub">Login to your NagarSeva account</p>
+    <div class="tab-btns">
+      <button class="tab-btn active" onclick="setLoginTab('citizen',this)">Citizen</button>
+      <button class="tab-btn" onclick="setLoginTab('admin',this)">Admin</button>
+      <button class="tab-btn" onclick="setLoginTab('worker',this)">Worker</button>
+    </div>
+    <div id="login-err" class="err"></div>
+    <div class="form-group"><label>Email</label><input type="email" id="login-email" placeholder="you@example.com"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="login-pass" placeholder="••••••••"></div>
+    <button class="btn btn-pri" style="width:100%;padding:12px;font-size:15px" onclick="doLogin()">Login <i class="fas fa-arrow-right"></i></button>
+    <div class="auth-switch">Demo: citizen@test.com / pass123 &nbsp;|&nbsp; <a onclick="showAdminLogin()">Admin demo</a></div>
+  </div>
+</div>
+
+<!-- ── REGISTER MODAL ── -->
+<div class="modal-bg" id="registerModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('registerModal')"><i class="fas fa-times"></i></button>
+    <h2>Create Account</h2>
+    <p class="sub">Join NagarSeva to register and track complaints</p>
+    <div id="reg-err" class="err"></div>
+    <div id="reg-succ" class="succ"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Full Name</label><input type="text" id="reg-name" placeholder="Ravi Kumar"></div>
+      <div class="form-group"><label>Phone</label><input type="tel" id="reg-phone" placeholder="9876543210"></div>
+    </div>
+    <div class="form-group"><label>Email</label><input type="email" id="reg-email" placeholder="you@example.com"></div>
+    <div class="form-group"><label>Address</label><input type="text" id="reg-address" placeholder="House No, Street, Area, City"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="reg-pass" placeholder="Min 6 characters"></div>
+    <button class="btn btn-pri" style="width:100%;padding:12px;font-size:15px" onclick="doRegister()">Create Account</button>
+    <div class="auth-switch">Already registered? <a onclick="swapModal('registerModal','loginModal')">Login here</a></div>
+  </div>
+</div>
+
+<!-- ── MAIN APP ── -->
+<div id="app">
+  <!-- Sidebar Overlay -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo"><i class="fas fa-city"></i></div>
+      <span>NagarSeva</span>
+    </div>
+    <div class="sidebar-user">
+      <div class="meta">
+        <div class="user-avatar" id="sidebarAvatar">R</div>
+        <div class="info">
+          <div class="name" id="sidebarName">Citizen</div>
+          <div class="role" id="sidebarRole">Citizen Account</div>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav" id="sidebarNav"><!-- injected --></nav>
+    <div class="sidebar-footer">
+      <button class="nav-item" style="width:100%;border-radius:var(--radius-sm);border-left:none" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="mobile-nav-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+        <h2 id="topbarTitle">Dashboard</h2>
+      </div>
+      <div class="topbar-right">
+        <button class="notif-btn" title="Notifications"><i class="fas fa-bell"></i><span class="notif-dot"></span></button>
+        <button class="btn btn-sm" onclick="toggleDark()" id="darkBtn"><i class="fas fa-moon"></i></button>
+        <button class="btn btn-sm btn-outline" onclick="logout()">Logout</button>
+      </div>
+    </div>
+    <div class="content-area" id="contentArea"><!-- injected --></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ──────────────────────────────────────────────────────────
+// DATA & STATE
+// ──────────────────────────────────────────────────────────
+let currentUser = null;
+let currentTab = 'citizen';
+let darkMode = false;
+
+const CATEGORIES = ['Garbage Issue','Water Leakage','Drainage Problem','Road Damage','Street Light Issue','Public Sanitation','Other'];
+const STATUSES = ['Pending','Assigned','In Progress','Resolved'];
+
+// Initialize storage
+function getDB(key, def) {
+  try { return JSON.parse(localStorage.getItem(key)) || def; } catch { return def; }
+}
+function setDB(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+// Seed demo data
+function initDB() {
+  if (!getDB('ns_seeded', false)) {
+    setDB('ns_users', [
+      { id: 'u1', name: 'Ravi Kumar', email: 'citizen@test.com', phone: '9876543210', address: 'Plot 12, MG Road, Srikakulam', pass: 'pass123', role: 'citizen', joined: '2025-01-15' },
+      { id: 'u2', name: 'Priya Sharma', email: 'priya@test.com', phone: '9123456789', address: 'Block 3, Narasannapeta', pass: 'pass123', role: 'citizen', joined: '2025-02-10' }
+    ]);
+    setDB('ns_admins', [
+      { id: 'a1', name: 'Commissioner Das', email: 'admin@test.com', pass: 'admin123', role: 'admin' },
+      { id: 'a2', name: 'Dept Head Rao', email: 'admin2@test.com', pass: 'admin123', role: 'admin' }
+    ]);
+    setDB('ns_workers', [
+      { id: 'w1', name: 'Suresh Babu', email: 'worker@test.com', pass: 'work123', role: 'worker', dept: 'Sanitation' },
+      { id: 'w2', name: 'Mahesh Reddy', email: 'worker2@test.com', pass: 'work123', role: 'worker', dept: 'Roads' },
+      { id: 'w3', name: 'Venkat Rao', email: 'worker3@test.com', pass: 'work123', role: 'worker', dept: 'Water' }
+    ]);
+    const now = new Date();
+    const complaints = [];
+    const cats = CATEGORIES;
+    const areas = ['MG Road', 'Bus Stand', 'Market Area', 'Old Town', 'New Colony', 'Railway Junction', 'School Road'];
+    const descs = [
+      'Garbage has not been collected for 5 days and is overflowing onto the road.',
+      'Water pipe burst near the main road, causing flooding.',
+      'Drain is blocked and water is stagnant on the road.',
+      'Large pothole on main road causing accidents.',
+      'Street light not working since last week.',
+      'Public toilet very dirty and unhygienic.',
+      'Trees blocking road, need clearance urgently.'
+    ];
+    for (let i = 1; i <= 14; i++) {
+      const cat = cats[(i-1) % cats.length];
+      const days = Math.floor(Math.random() * 60);
+      const d = new Date(now - days*86400000);
+      const st = ['Resolved','Resolved','Resolved','In Progress','Assigned','Pending'][Math.floor(Math.random()*6)];
+      complaints.push({
+        id: `CMP-2025${String(i).padStart(4,'0')}`,
+        userId: i % 3 === 0 ? 'u2' : 'u1',
+        title: `${cat} at ${areas[i%areas.length]}`,
+        category: cat,
+        description: descs[i%descs.length],
+        location: areas[i%areas.length] + ', Srikakulam',
+        status: st,
+        date: d.toISOString().split('T')[0],
+        time: d.toTimeString().split(' ')[0].substring(0,5),
+        assignedTo: st !== 'Pending' ? ['w1','w2','w3'][i%3] : null,
+        remarks: st === 'Resolved' ? 'Issue resolved successfully by the concerned department.' : '',
+        history: [
+          { status: 'Pending', date: d.toISOString().split('T')[0], note: 'Complaint registered.' },
+          ...(st !== 'Pending' ? [{ status: 'Assigned', date: d.toISOString().split('T')[0], note: 'Assigned to field worker.' }] : []),
+          ...(st === 'In Progress' || st === 'Resolved' ? [{ status: 'In Progress', date: d.toISOString().split('T')[0], note: 'Worker dispatched to location.' }] : []),
+          ...(st === 'Resolved' ? [{ status: 'Resolved', date: d.toISOString().split('T')[0], note: 'Issue resolved and verified.' }] : [])
+        ]
+      });
+    }
+    setDB('ns_complaints', complaints);
+    setDB('ns_seeded', true);
+  }
+}
+
+// ──────────────────────────────────────────────────────────
+// PAGE ROUTING
+// ──────────────────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) { el.classList.add('active'); window.scrollTo(0,0); }
+}
+
+// ──────────────────────────────────────────────────────────
+// MODALS
+// ──────────────────────────────────────────────────────────
+function showModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function swapModal(from, to) { closeModal(from); showModal(to); }
+function showAdminLogin() {
+  closeModal('loginModal');
+  document.getElementById('login-email').value = 'admin@test.com';
+  document.getElementById('login-pass').value = 'admin123';
+  setLoginTab('admin', document.querySelectorAll('.tab-btn')[1]);
+  showModal('loginModal');
+}
+function setLoginTab(tab, btn) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+document.querySelectorAll('.modal-bg').forEach(bg => {
+  bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('show'); });
+});
+
+// ──────────────────────────────────────────────────────────
+// AUTH
+// ──────────────────────────────────────────────────────────
+function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const errEl = document.getElementById('login-err');
+  errEl.classList.remove('show');
+
+  if (!email || !pass) { errEl.textContent = 'Please fill in all fields.'; errEl.classList.add('show'); return; }
+
+  let user = null;
+  if (currentTab === 'citizen') {
+    user = getDB('ns_users',[]).find(u => u.email === email && u.pass === pass);
+  } else if (currentTab === 'admin') {
+    user = getDB('ns_admins',[]).find(u => u.email === email && u.pass === pass);
+  } else {
+    user = getDB('ns_workers',[]).find(u => u.email === email && u.pass === pass);
+  }
+
+  if (!user) { errEl.textContent = 'Invalid email or password. Try demo credentials.'; errEl.classList.add('show'); return; }
+
+  currentUser = user;
+  closeModal('loginModal');
+  launchApp();
+}
+
+function doRegister() {
+  const name = document.getElementById('reg-name').value.trim();
+  const phone = document.getElementById('reg-phone').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const address = document.getElementById('reg-address').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  const errEl = document.getElementById('reg-err');
+  const succEl = document.getElementById('reg-succ');
+  errEl.classList.remove('show'); succEl.classList.remove('show');
+
+  if (!name || !phone || !email || !address || !pass) { errEl.textContent = 'Please fill in all fields.'; errEl.classList.add('show'); return; }
+  if (pass.length < 6) { errEl.textContent = 'Password must be at least 6 characters.'; errEl.classList.add('show'); return; }
+
+  const users = getDB('ns_users', []);
+  if (users.find(u => u.email === email)) { errEl.textContent = 'Email already registered.'; errEl.classList.add('show'); return; }
+
+  const newUser = { id: 'u' + Date.now(), name, phone, email, address, pass, role: 'citizen', joined: new Date().toISOString().split('T')[0] };
+  users.push(newUser);
+  setDB('ns_users', users);
+
+  succEl.textContent = 'Account created! You can now login.';
+  succEl.classList.add('show');
+  setTimeout(() => swapModal('registerModal', 'loginModal'), 1800);
+}
+
+function logout() {
+  currentUser = null;
+  document.getElementById('app').style.display = 'none';
+  showPage('landing');
+  toast('Logged out successfully.');
+}
+
+// ──────────────────────────────────────────────────────────
+// APP LAUNCH
+// ──────────────────────────────────────────────────────────
+function launchApp() {
+  const app = document.getElementById('app');
+  app.style.display = 'flex';
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+
+  const initials = currentUser.name.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase();
+  document.getElementById('sidebarAvatar').textContent = initials;
+  document.getElementById('sidebarName').textContent = currentUser.name;
+  document.getElementById('sidebarRole').textContent = currentUser.role === 'admin' ? 'Administrator' : currentUser.role === 'worker' ? 'Field Worker' : 'Citizen';
+
+  buildSidebar();
+  navigateTo(currentUser.role === 'admin' ? 'admin-dashboard' : currentUser.role === 'worker' ? 'worker-dashboard' : 'citizen-dashboard');
+}
+
+function buildSidebar() {
+  const nav = document.getElementById('sidebarNav');
+  const role = currentUser.role;
+
+  let html = '';
+  if (role === 'citizen') {
+    html = `
+      <div class="nav-section">Main</div>
+      <div class="nav-item active" onclick="navigateTo('citizen-dashboard',this)"><i class="fas fa-tachometer-alt"></i> Dashboard</div>
+      <div class="nav-item" onclick="navigateTo('register-complaint',this)"><i class="fas fa-plus-circle"></i> Register Complaint</div>
+      <div class="nav-item" onclick="navigateTo('my-complaints',this)"><i class="fas fa-list"></i> My Complaints</div>
+      <div class="nav-item" onclick="navigateTo('track-complaint',this)"><i class="fas fa-search"></i> Track Complaint</div>
+      <div class="nav-section">Account</div>
+      <div class="nav-item" onclick="navigateTo('profile',this)"><i class="fas fa-user"></i> Profile</div>
+    `;
+  } else if (role === 'admin') {
+    const pending = getDB('ns_complaints',[]).filter(c => c.status === 'Pending').length;
+    html = `
+      <div class="nav-section">Administration</div>
+      <div class="nav-item active" onclick="navigateTo('admin-dashboard',this)"><i class="fas fa-tachometer-alt"></i> Dashboard</div>
+      <div class="nav-item" onclick="navigateTo('all-complaints',this)"><i class="fas fa-clipboard-list"></i> All Complaints ${pending > 0 ? `<span class="nav-badge">${pending}</span>` : ''}</div>
+      <div class="nav-item" onclick="navigateTo('analytics',this)"><i class="fas fa-chart-bar"></i> Analytics</div>
+      <div class="nav-item" onclick="navigateTo('manage-workers',this)"><i class="fas fa-hard-hat"></i> Workers</div>
+      <div class="nav-section">Account</div>
+      <div class="nav-item" onclick="navigateTo('profile',this)"><i class="fas fa-user"></i> Profile</div>
+    `;
+  } else {
+    html = `
+      <div class="nav-section">Worker Panel</div>
+      <div class="nav-item active" onclick="navigateTo('worker-dashboard',this)"><i class="fas fa-tachometer-alt"></i> My Tasks</div>
+      <div class="nav-section">Account</div>
+      <div class="nav-item" onclick="navigateTo('profile',this)"><i class="fas fa-user"></i> Profile</div>
+    `;
+  }
+  nav.innerHTML = html;
+}
+
+function navigateTo(view, navEl) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (navEl) navEl.classList.add('active');
+  closeSidebar();
+  renderView(view);
+}
+
+// ──────────────────────────────────────────────────────────
+// VIEWS
+// ──────────────────────────────────────────────────────────
+function renderView(view) {
+  const area = document.getElementById('contentArea');
+  const titleMap = {
+    'citizen-dashboard': 'Dashboard',
+    'register-complaint': 'Register Complaint',
+    'my-complaints': 'My Complaints',
+    'track-complaint': 'Track Complaint',
+    'profile': 'My Profile',
+    'admin-dashboard': 'Admin Dashboard',
+    'all-complaints': 'Complaint Management',
+    'analytics': 'Analytics & Reports',
+    'manage-workers': 'Worker Management',
+    'worker-dashboard': 'My Assigned Tasks'
+  };
+  document.getElementById('topbarTitle').textContent = titleMap[view] || view;
+
+  switch(view) {
+    case 'citizen-dashboard': area.innerHTML = renderCitizenDashboard(); initCharts(); break;
+    case 'register-complaint': area.innerHTML = renderComplaintForm(); break;
+    case 'my-complaints': area.innerHTML = renderMyComplaints(); break;
+    case 'track-complaint': area.innerHTML = renderTrackView(); break;
+    case 'profile': area.innerHTML = renderProfile(); break;
+    case 'admin-dashboard': area.innerHTML = renderAdminDashboard(); initAdminCharts(); break;
+    case 'all-complaints': area.innerHTML = renderAllComplaints(); break;
+    case 'analytics': area.innerHTML = renderAnalytics(); initFullCharts(); break;
+    case 'manage-workers': area.innerHTML = renderWorkers(); break;
+    case 'worker-dashboard': area.innerHTML = renderWorkerView(); break;
+    default: area.innerHTML = '<div class="empty-state"><i class="fas fa-construction"></i><p>Section coming soon</p></div>';
+  }
+}
+
+// ── CITIZEN DASHBOARD ──
+function renderCitizenDashboard() {
+  const complaints = getDB('ns_complaints',[]).filter(c => c.userId === currentUser.id);
+  const total = complaints.length, resolved = complaints.filter(c=>c.status==='Resolved').length;
+  const pending = complaints.filter(c=>c.status==='Pending').length;
+  const inprog = complaints.filter(c=>c.status==='In Progress'||c.status==='Assigned').length;
+  const recent = complaints.slice(-5).reverse();
+
+  return `
+  <div style="margin-bottom:1.5rem">
+    <h3 style="font-family:var(--font-d);font-size:1.6rem;color:var(--pri)">Welcome back, ${currentUser.name.split(' ')[0]}! 👋</h3>
+    <p style="color:var(--gray-4);font-size:14px">Here's an overview of your complaints and their statuses.</p>
+  </div>
+  <div class="cards-row">
+    <div class="kpi-card">
+      <div class="kpi-top"><div class="kpi-lbl">Total Complaints</div><div class="kpi-icon" style="background:var(--pri-xlt)"><i class="fas fa-file-alt" style="color:var(--pri)"></i></div></div>
+      <div class="kpi-num">${total}</div>
+      <div class="kpi-trend"><i class="fas fa-arrow-up"></i> All time</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-top"><div class="kpi-lbl">Resolved</div><div class="kpi-icon" style="background:var(--grn-lt)"><i class="fas fa-check-circle" style="color:var(--grn)"></i></div></div>
+      <div class="kpi-num">${resolved}</div>
+      <div class="kpi-trend" style="color:var(--grn)"><i class="fas fa-check"></i> Completed</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-top"><div class="kpi-lbl">In Progress</div><div class="kpi-icon" style="background:#E0E7FF"><i class="fas fa-spinner" style="color:#4F46E5"></i></div></div>
+      <div class="kpi-num">${inprog}</div>
+      <div class="kpi-trend" style="color:#4F46E5">Being handled</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-top"><div class="kpi-lbl">Pending</div><div class="kpi-icon" style="background:#FEF3C7"><i class="fas fa-clock" style="color:#D97706"></i></div></div>
+      <div class="kpi-num">${pending}</div>
+      <div class="kpi-trend" style="color:#D97706">Awaiting action</div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem">
+    <div class="chart-card">
+      <h3>Complaint Status</h3>
+      <div style="position:relative;height:180px"><canvas id="citizenPie" role="img" aria-label="Complaint status breakdown">Status breakdown for your complaints.</canvas></div>
+    </div>
+    <div class="detail-card" style="margin:0">
+      <h4>Quick Actions</h4>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <button class="btn btn-pri" onclick="navigateTo('register-complaint',null)" style="justify-content:flex-start"><i class="fas fa-plus-circle"></i> Register New Complaint</button>
+        <button class="btn btn-outline" onclick="navigateTo('track-complaint',null)" style="justify-content:flex-start"><i class="fas fa-search"></i> Track Existing Complaint</button>
+        <button class="btn btn-outline" onclick="navigateTo('my-complaints',null)" style="justify-content:flex-start"><i class="fas fa-list"></i> View All My Complaints</button>
+      </div>
+    </div>
+  </div>
+  <div class="table-card">
+    <div class="table-header">
+      <h3>Recent Complaints</h3>
+      <button class="btn btn-sm btn-outline" onclick="navigateTo('my-complaints',null)">View All</button>
+    </div>
+    <div class="table-wrap">
+      ${recent.length ? `
+      <table>
+        <thead><tr><th>ID</th><th>Title</th><th>Category</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody>${recent.map(c => `
+          <tr>
+            <td><code style="font-size:12px;background:var(--gray-1);padding:2px 6px;border-radius:4px">${c.id}</code></td>
+            <td>${c.title}</td>
+            <td><span class="badge badge-category">${c.category}</span></td>
+            <td>${c.date}</td>
+            <td>${statusBadge(c.status)}</td>
+          </tr>`).join('')}</tbody>
+      </table>` : `<div class="empty-state"><i class="fas fa-inbox"></i><p>No complaints yet. Register your first one!</p></div>`}
+    </div>
+  </div>`;
+}
+
+// ── COMPLAINT FORM ──
+function renderComplaintForm() {
+  const id = 'CMP-' + new Date().getFullYear() + String(Date.now()).slice(-4);
+  return `
+  <div class="complaint-form">
+    <h3><i class="fas fa-plus-circle" style="color:var(--acc);margin-right:8px"></i>Register New Complaint</h3>
+    <div class="complaint-id-box" style="margin-bottom:1.5rem">
+      <i class="fas fa-hashtag"></i>
+      <span>Auto-generated ID: <strong id="gen-id">${id}</strong></span>
+      <span style="margin-left:auto;color:var(--gray-4);font-size:12px">${new Date().toLocaleString()}</span>
+    </div>
+    <div id="comp-err" class="err"></div>
+    <div id="comp-succ" class="succ"></div>
+    <div class="form-group"><label>Complaint Title *</label><input type="text" id="comp-title" placeholder="Brief description of the issue"></div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Category *</label>
+        <select id="comp-cat">
+          <option value="">-- Select Category --</option>
+          ${CATEGORIES.map(c => `<option>${c}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group"><label>Location / Area *</label><input type="text" id="comp-loc" placeholder="e.g. MG Road, Market Area"></div>
+    </div>
+    <div class="form-group"><label>Detailed Description *</label><textarea id="comp-desc" placeholder="Describe the issue in detail. Include how long it has been happening, severity, and any other relevant information..."></textarea></div>
+    <div class="form-group">
+      <label>Upload Photo (Optional)</label>
+      <div class="upload-area" onclick="document.getElementById('comp-img').click()">
+        <i class="fas fa-cloud-upload-alt"></i>
+        <p>Click to upload image (JPG, PNG — max 5MB)</p>
+        <p id="img-name" style="color:var(--pri);font-weight:500;margin-top:4px"></p>
+      </div>
+      <input type="file" id="comp-img" accept="image/*" style="display:none" onchange="document.getElementById('img-name').textContent=this.files[0]?.name||''">
+    </div>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap">
+      <button class="btn btn-pri btn-lg" onclick="submitComplaint()"><i class="fas fa-paper-plane"></i> Submit Complaint</button>
+      <button class="btn btn-outline btn-lg" onclick="document.getElementById('comp-title').value='';document.getElementById('comp-desc').value=''">Clear Form</button>
+    </div>
+  </div>`;
+}
+
+function submitComplaint() {
+  const title = document.getElementById('comp-title').value.trim();
+  const cat = document.getElementById('comp-cat').value;
+  const loc = document.getElementById('comp-loc').value.trim();
+  const desc = document.getElementById('comp-desc').value.trim();
+  const errEl = document.getElementById('comp-err');
+  const succEl = document.getElementById('comp-succ');
+  errEl.classList.remove('show'); succEl.classList.remove('show');
+
+  if (!title || !cat || !loc || !desc) { errEl.textContent = 'Please fill all required fields.'; errEl.classList.add('show'); return; }
+
+  const now = new Date();
+  const id = 'CMP-' + now.getFullYear() + String(Date.now()).slice(-4);
+  const complaint = {
+    id, userId: currentUser.id, title, category: cat, description: desc, location: loc,
+    status: 'Pending',
+    date: now.toISOString().split('T')[0],
+    time: now.toTimeString().split(' ')[0].substring(0,5),
+    assignedTo: null, remarks: '',
+    history: [{ status: 'Pending', date: now.toISOString().split('T')[0], note: 'Complaint registered by citizen.' }]
+  };
+  const complaints = getDB('ns_complaints', []);
+  complaints.push(complaint);
+  setDB('ns_complaints', complaints);
+
+  succEl.innerHTML = `✅ Complaint submitted successfully! Your ID: <strong>${id}</strong>. Save this for tracking.`;
+  succEl.classList.add('show');
+  document.getElementById('comp-title').value = '';
+  document.getElementById('comp-cat').value = '';
+  document.getElementById('comp-loc').value = '';
+  document.getElementById('comp-desc').value = '';
+  document.getElementById('gen-id').textContent = 'CMP-' + now.getFullYear() + String(Date.now()+1).slice(-4);
+  toast('Complaint submitted! ID: ' + id, 'success');
+  buildSidebar();
+}
+
+// ── MY COMPLAINTS ──
+function renderMyComplaints() {
+  const all = getDB('ns_complaints',[]).filter(c => c.userId === currentUser.id).reverse();
+  return `
+  <div class="filter-row">
+    <input type="text" id="myCSearch" placeholder="Search by title or ID..." style="padding:8px 14px;border:1.5px solid var(--gray-2);border-radius:var(--radius-sm);font-size:13px;width:220px;outline:none" oninput="filterMyComplaints()">
+    <select id="myCFilter" onchange="filterMyComplaints()" style="padding:8px 12px;border:1.5px solid var(--gray-2);border-radius:var(--radius-sm);font-size:13px">
+      <option value="">All Statuses</option>
+      ${STATUSES.map(s=>`<option>${s}</option>`).join('')}
+    </select>
+    <button class="btn btn-pri btn-sm" onclick="navigateTo('register-complaint',null)"><i class="fas fa-plus"></i> New Complaint</button>
+  </div>
+  <div class="table-card">
+    <div class="table-header"><h3>All My Complaints (${all.length})</h3></div>
+    <div class="table-wrap" id="myComplaintsTable">
+      ${renderComplaintRows(all)}
+    </div>
+  </div>`;
+}
+
+function renderComplaintRows(arr) {
+  if (!arr.length) return '<div class="empty-state"><i class="fas fa-inbox"></i><p>No complaints found.</p></div>';
+  return `<table>
+    <thead><tr><th>Complaint ID</th><th>Title</th><th>Category</th><th>Location</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>${arr.map(c => `
+      <tr>
+        <td><code style="font-size:12px;background:var(--gray-1);padding:2px 6px;border-radius:4px">${c.id}</code></td>
+        <td style="max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.title}</td>
+        <td><span class="badge badge-category">${c.category}</span></td>
+        <td style="font-size:12px;color:var(--gray-4)">${c.location}</td>
+        <td style="font-size:12px">${c.date}</td>
+        <td>${statusBadge(c.status)}</td>
+        <td><button class="btn btn-sm btn-outline" onclick="showTrackResult('${c.id}')"><i class="fas fa-eye"></i> View</button></td>
+      </tr>`).join('')}
+    </tbody></table>`;
+}
+
+function filterMyComplaints() {
+  const q = document.getElementById('myCSearch').value.toLowerCase();
+  const f = document.getElementById('myCFilter').value;
+  let all = getDB('ns_complaints',[]).filter(c => c.userId === currentUser.id);
+  if (q) all = all.filter(c => c.title.toLowerCase().includes(q) || c.id.toLowerCase().includes(q));
+  if (f) all = all.filter(c => c.status === f);
+  document.getElementById('myComplaintsTable').innerHTML = renderComplaintRows(all.reverse());
+}
+
+// ── TRACK VIEW ──
+function renderTrackView() {
+  return `
+  <div style="max-width:600px">
+    <div class="track-box">
+      <h3 style="font-family:var(--font-d);font-size:1.5rem;color:var(--pri);margin-bottom:0.4rem">Track Complaint</h3>
+      <p style="color:var(--gray-4);font-size:13px;margin-bottom:1.2rem">Enter your complaint ID to view real-time progress.</p>
+      <div style="display:flex;gap:0.8rem;margin-bottom:1.5rem;flex-wrap:wrap">
+        <div class="search-bar" style="flex:1">
+          <input type="text" id="track-id-app" placeholder="e.g. CMP-20250001" style="border:none;outline:none">
+          <button onclick="showTrackResult(document.getElementById('track-id-app').value)"><i class="fas fa-search"></i></button>
+        </div>
+      </div>
+      <div id="track-app-result"></div>
+    </div>
+  </div>`;
+}
+
+function showTrackResult(id, container) {
+  const cid = (id || '').trim().toUpperCase();
+  const c = getDB('ns_complaints',[]).find(x => x.id === cid);
+  const target = container || document.getElementById('track-app-result') || document.getElementById('track-result');
+  if (!target) return;
+
+  if (!c) {
+    target.innerHTML = `<div class="err show">Complaint ID <strong>${cid}</strong> not found. Please check and try again.</div>`;
+    return;
+  }
+
+  const steps = ['Pending','Assigned','In Progress','Resolved'];
+  const curIdx = steps.indexOf(c.status);
+
+  target.innerHTML = `
+  <div style="background:var(--gray-1);border-radius:var(--radius-sm);padding:1.2rem;margin-bottom:1.2rem">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.5rem">
+      <div>
+        <code style="font-size:13px;background:white;padding:4px 10px;border-radius:6px;border:1px solid var(--gray-2)">${c.id}</code>
+        <h4 style="font-size:15px;font-weight:600;margin-top:8px">${c.title}</h4>
+      </div>
+      ${statusBadge(c.status)}
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-top:1rem;font-size:13px">
+      <div><span style="color:var(--gray-4)">Category:</span> <strong>${c.category}</strong></div>
+      <div><span style="color:var(--gray-4)">Location:</span> ${c.location}</div>
+      <div><span style="color:var(--gray-4)">Registered:</span> ${c.date} at ${c.time}</div>
+      ${c.remarks ? `<div><span style="color:var(--gray-4)">Remark:</span> ${c.remarks}</div>` : ''}
+    </div>
+    <div style="margin-top:1rem;font-size:13px;color:var(--gray-4)">${c.description}</div>
+  </div>
+  <h5 style="font-size:13px;font-weight:600;margin-bottom:1rem;color:var(--gray-4);text-transform:uppercase;letter-spacing:0.5px">Progress Timeline</h5>
+  <div class="timeline">
+    ${steps.map((s,i) => {
+      const done = i < curIdx, active = i === curIdx, hist = c.history.find(h => h.status === s);
+      return `<div class="tl-item">
+        <div class="tl-dot ${done?'done':active?'active':'pending'}">
+          <i class="fas ${done?'fa-check':active?'fa-circle-notch fa-spin':'fa-circle'}"></i>
+        </div>
+        <div class="tl-content">
+          <h5 style="color:${done||active?'var(--gray-5)':'var(--gray-3)'}">${s}</h5>
+          <p>${hist ? hist.note + ' — ' + hist.date : 'Not yet reached'}</p>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function trackComplaint() {
+  const id = document.getElementById('track-id-input')?.value || '';
+  showTrackResult(id.trim().toUpperCase(), document.getElementById('track-result'));
+}
+
+// ── PROFILE ──
+function renderProfile() {
+  const u = currentUser;
+  return `
+  <div style="max-width:500px">
+    <div class="detail-card">
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem">
+        <div class="user-avatar" style="width:64px;height:64px;font-size:22px">${u.name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase()}</div>
+        <div><h3 style="font-size:1.2rem;font-weight:600">${u.name}</h3><p style="color:var(--gray-4);font-size:13px">${u.role.charAt(0).toUpperCase()+u.role.slice(1)} Account</p></div>
+      </div>
+      <div class="detail-row"><span class="lbl">Email</span><span class="val">${u.email}</span></div>
+      ${u.phone ? `<div class="detail-row"><span class="lbl">Phone</span><span class="val">${u.phone}</span></div>` : ''}
+      ${u.address ? `<div class="detail-row"><span class="lbl">Address</span><span class="val">${u.address}</span></div>` : ''}
+      ${u.joined ? `<div class="detail-row"><span class="lbl">Member Since</span><span class="val">${u.joined}</span></div>` : ''}
+      ${u.dept ? `<div class="detail-row"><span class="lbl">Department</span><span class="val">${u.dept}</span></div>` : ''}
+    </div>
+    <div class="detail-card">
+      <h4>Update Password</h4>
+      <div class="form-group"><label>New Password</label><input type="password" id="new-pass" placeholder="Min 6 characters"></div>
+      <div class="form-group"><label>Confirm Password</label><input type="password" id="conf-pass" placeholder="Repeat password"></div>
+      <button class="btn btn-pri" onclick="updatePass()">Update Password</button>
+    </div>
+  </div>`;
+}
+
+function updatePass() {
+  const np = document.getElementById('new-pass').value;
+  const cp = document.getElementById('conf-pass').value;
+  if (!np || np.length < 6) { toast('Password must be at least 6 characters.', 'error'); return; }
+  if (np !== cp) { toast('Passwords do not match.', 'error'); return; }
+  const role = currentUser.role;
+  const key = role === 'admin' ? 'ns_admins' : role === 'worker' ? 'ns_workers' : 'ns_users';
+  const arr = getDB(key, []);
+  const idx = arr.findIndex(u => u.id === currentUser.id);
+  if (idx >= 0) { arr[idx].pass = np; setDB(key, arr); currentUser = arr[idx]; }
+  toast('Password updated successfully!', 'success');
+}
+
+// ── ADMIN DASHBOARD ──
+function renderAdminDashboard() {
+  const complaints = getDB('ns_complaints',[]);
+  const total = complaints.length;
+  const resolved = complaints.filter(c=>c.status==='Resolved').length;
+  const pending = complaints.filter(c=>c.status==='Pending').length;
+  const inprog = complaints.filter(c=>c.status==='In Progress').length;
+  const recent = complaints.slice(-8).reverse();
+
+  return `
+  <div style="margin-bottom:1.5rem">
+    <h3 style="font-family:var(--font-d);font-size:1.6rem;color:var(--pri)">Admin Control Panel</h3>
+    <p style="color:var(--gray-4);font-size:14px">Overview of all municipal service complaints.</p>
+  </div>
+  <div class="cards-row">
+    <div class="kpi-card">
+      <div class="kpi-top"><div class="kpi-lbl">Total Complaints</div><div class="kpi-icon" style="background:var(--pri-xlt)"><i class="fas fa-clipboard-list" style="color:var(--pri)"></i></div></div>
+      <div class="kpi-num">${total}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-top"><div class="kpi-lbl">Pending</div><div class="kpi-icon" style="background:#FEF3C7"><i class="fas fa-clock" style="color:#D97706"></i></div></div>
+      <div class="kpi-num">${pending}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-top"><div class="kpi-lbl">In Progress</div><div class="kpi-icon" style="background:#E0E7FF"><i class="fas fa-spinner" style="color:#4F46E5"></i></div></div>
+      <div class="kpi-num">${inprog}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-top"><div class="kpi-lbl">Resolved</div><div class="kpi-icon" style="background:var(--grn-lt)"><i class="fas fa-check-circle" style="color:var(--grn)"></i></div></div>
+      <div class="kpi-num">${resolved}</div>
+      <div class="progress-bar" style="margin-top:8px"><div class="progress-fill" style="width:${total?Math.round(resolved/total*100):0}%;background:var(--grn)"></div></div>
+      <div class="kpi-trend" style="color:var(--grn)">${total?Math.round(resolved/total*100):0}% resolution rate</div>
+    </div>
+  </div>
+  <div class="charts-row">
+    <div class="chart-card">
+      <h3>Status Distribution</h3>
+      <div style="position:relative;height:200px"><canvas id="adminPie" role="img" aria-label="Complaint status pie chart">Status distribution of all complaints.</canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Complaints by Category</h3>
+      <div style="position:relative;height:200px"><canvas id="adminBar" role="img" aria-label="Bar chart of complaints per category">Category breakdown of all complaints.</canvas></div>
+    </div>
+  </div>
+  <div class="table-card">
+    <div class="table-header">
+      <h3>Recent Complaints</h3>
+      <button class="btn btn-sm btn-pri" onclick="navigateTo('all-complaints',null)">Manage All</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Title</th><th>Category</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>${recent.map(c=>`
+          <tr>
+            <td><code style="font-size:11px;background:var(--gray-1);padding:2px 6px;border-radius:4px">${c.id}</code></td>
+            <td style="max-width:200px">${c.title}</td>
+            <td><span class="badge badge-category" style="font-size:11px">${c.category}</span></td>
+            <td style="font-size:12px">${c.date}</td>
+            <td>${statusBadge(c.status)}</td>
+            <td><button class="btn btn-sm btn-outline" onclick="openAdminComplaint('${c.id}')"><i class="fas fa-edit"></i> Manage</button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+// ── ALL COMPLAINTS (ADMIN) ──
+function renderAllComplaints(filter) {
+  const workers = getDB('ns_workers',[]);
+  let all = getDB('ns_complaints',[]).reverse();
+
+  return `
+  <div class="filter-row">
+    <div class="search-bar" style="min-width:220px">
+      <input type="text" id="adminSearch" placeholder="Search ID, title..." style="border:none;outline:none" oninput="filterAdminComplaints()">
+      <button onclick="filterAdminComplaints()"><i class="fas fa-search"></i></button>
+    </div>
+    <select id="adminStatusFilter" onchange="filterAdminComplaints()">
+      <option value="">All Statuses</option>
+      ${STATUSES.map(s=>`<option>${s}</option>`).join('')}
+    </select>
+    <select id="adminCatFilter" onchange="filterAdminComplaints()">
+      <option value="">All Categories</option>
+      ${CATEGORIES.map(c=>`<option>${c}</option>`).join('')}
+    </select>
+    <span id="admin-count" style="font-size:13px;color:var(--gray-4)">${all.length} complaints</span>
+  </div>
+  <div class="table-card">
+    <div class="table-header"><h3>All Complaints</h3></div>
+    <div class="table-wrap" id="adminTable">${renderAdminRows(all)}</div>
+  </div>
+  <!-- Manage Modal -->
+  <div class="modal-bg" id="manageModal">
+    <div class="modal" style="max-width:520px">
+      <button class="modal-close" onclick="closeModal('manageModal')"><i class="fas fa-times"></i></button>
+      <div id="manageContent"></div>
+    </div>
+  </div>`;
+}
+
+function renderAdminRows(arr) {
+  if (!arr.length) return '<div class="empty-state"><i class="fas fa-inbox"></i><p>No complaints match filters.</p></div>';
+  return `<table>
+    <thead><tr><th>ID</th><th>Title</th><th>Category</th><th>Citizen</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>${arr.map(c=>`
+      <tr>
+        <td><code style="font-size:11px;background:var(--gray-1);padding:2px 6px;border-radius:4px">${c.id}</code></td>
+        <td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.title}</td>
+        <td><span class="badge badge-category" style="font-size:11px">${c.category}</span></td>
+        <td style="font-size:12px">${getCitizenName(c.userId)}</td>
+        <td style="font-size:12px">${c.date}</td>
+        <td>${statusBadge(c.status)}</td>
+        <td style="white-space:nowrap">
+          <button class="btn btn-sm btn-outline" onclick="openAdminComplaint('${c.id}')" style="margin-right:4px"><i class="fas fa-edit"></i></button>
+          <button class="btn btn-sm btn-red" onclick="deleteComplaint('${c.id}')"><i class="fas fa-trash"></i></button>
+        </td>
+      </tr>`).join('')}
+    </tbody></table>`;
+}
+
+function filterAdminComplaints() {
+  const q = (document.getElementById('adminSearch')?.value || '').toLowerCase();
+  const st = document.getElementById('adminStatusFilter')?.value || '';
+  const ct = document.getElementById('adminCatFilter')?.value || '';
+  let all = getDB('ns_complaints',[]).reverse();
+  if (q) all = all.filter(c => c.title.toLowerCase().includes(q) || c.id.toLowerCase().includes(q));
+  if (st) all = all.filter(c => c.status === st);
+  if (ct) all = all.filter(c => c.category === ct);
+  if (document.getElementById('adminTable')) document.getElementById('adminTable').innerHTML = renderAdminRows(all);
+  if (document.getElementById('admin-count')) document.getElementById('admin-count').textContent = all.length + ' complaints';
+}
+
+function openAdminComplaint(id) {
+  const c = getDB('ns_complaints',[]).find(x => x.id === id);
+  if (!c) return;
+  const workers = getDB('ns_workers',[]);
+  document.getElementById('manageContent').innerHTML = `
+    <h2 style="font-family:var(--font-d);color:var(--pri);font-size:1.4rem;margin-bottom:0.3rem">Manage Complaint</h2>
+    <p class="sub">${c.id} — ${c.title}</p>
+    <div style="background:var(--gray-1);border-radius:var(--radius-sm);padding:1rem;margin-bottom:1.2rem;font-size:13px">
+      <strong>${c.category}</strong> | ${c.location} | ${c.date}<br>
+      <p style="margin-top:6px;color:var(--gray-4)">${c.description}</p>
+    </div>
+    <div class="form-group">
+      <label>Update Status</label>
+      <select id="mgmt-status">
+        ${STATUSES.map(s=>`<option ${c.status===s?'selected':''}>${s}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Assign to Worker</label>
+      <select id="mgmt-worker">
+        <option value="">-- Not Assigned --</option>
+        ${workers.map(w=>`<option value="${w.id}" ${c.assignedTo===w.id?'selected':''}>${w.name} (${w.dept})</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Admin Remarks</label>
+      <textarea id="mgmt-remarks" placeholder="Add remarks or notes...">${c.remarks||''}</textarea>
+    </div>
+    <div style="display:flex;gap:0.8rem">
+      <button class="btn btn-pri" onclick="saveComplaintUpdate('${c.id}')"><i class="fas fa-save"></i> Save Changes</button>
+      <button class="btn btn-outline" onclick="closeModal('manageModal')">Cancel</button>
+    </div>`;
+  showModal('manageModal');
+}
+
+function saveComplaintUpdate(id) {
+  const status = document.getElementById('mgmt-status').value;
+  const worker = document.getElementById('mgmt-worker').value;
+  const remarks = document.getElementById('mgmt-remarks').value;
+  const complaints = getDB('ns_complaints',[]);
+  const idx = complaints.findIndex(c => c.id === id);
+  if (idx < 0) return;
+  const old = complaints[idx];
+  if (old.status !== status) {
+    old.history = old.history || [];
+    old.history.push({ status, date: new Date().toISOString().split('T')[0], note: `Status updated to ${status} by admin.` });
+  }
+  complaints[idx] = { ...old, status, assignedTo: worker || null, remarks };
+  setDB('ns_complaints', complaints);
+  closeModal('manageModal');
+  toast('Complaint updated!', 'success');
+  buildSidebar();
+  renderView('all-complaints');
+}
+
+function deleteComplaint(id) {
+  if (!confirm('Delete this complaint? This cannot be undone.')) return;
+  const arr = getDB('ns_complaints',[]).filter(c => c.id !== id);
+  setDB('ns_complaints', arr);
+  toast('Complaint deleted.', 'error');
+  renderView('all-complaints');
+  buildSidebar();
+}
+
+// ── ANALYTICS ──
+function renderAnalytics() {
+  const complaints = getDB('ns_complaints',[]);
+  const byCategory = CATEGORIES.map(c => complaints.filter(x => x.category === c).length);
+  const resolved = complaints.filter(c=>c.status==='Resolved').length;
+  const total = complaints.length;
+
+  return `
+  <div class="charts-row" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:1.5rem">
+    ${[['Total Complaints',total,'var(--pri)'],['Resolved',resolved,'var(--grn)'],['Resolution Rate',total?Math.round(resolved/total*100)+'%':'0%','var(--acc)']].map(([l,n,c])=>`
+    <div class="kpi-card"><div class="kpi-lbl">${l}</div><div class="kpi-num" style="color:${c}">${n}</div></div>`).join('')}
+  </div>
+  <div class="charts-row">
+    <div class="chart-card">
+      <h3>Category-wise Complaints</h3>
+      <div style="position:relative;height:280px"><canvas id="fullBar" role="img" aria-label="Bar chart showing complaints per category">Category-wise complaint counts.</canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Status Overview</h3>
+      <div style="position:relative;height:280px"><canvas id="fullPie" role="img" aria-label="Donut chart showing complaint statuses">Status overview of all complaints.</canvas></div>
+    </div>
+  </div>
+  <div class="chart-card" style="margin-bottom:1.5rem">
+    <h3>Monthly Trend (Last 6 Months)</h3>
+    <div style="position:relative;height:220px"><canvas id="trendLine" role="img" aria-label="Line chart of monthly complaint trends">Monthly complaint trend over the last 6 months.</canvas></div>
+  </div>
+  <div class="table-card">
+    <div class="table-header"><h3>Category Summary</h3></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Category</th><th>Total</th><th>Resolved</th><th>Pending</th><th>Resolution Rate</th></tr></thead>
+        <tbody>${CATEGORIES.map((cat,i)=>{
+          const t=byCategory[i], r=complaints.filter(c=>c.category===cat&&c.status==='Resolved').length, p=complaints.filter(c=>c.category===cat&&c.status==='Pending').length;
+          return `<tr>
+            <td><span class="badge badge-category">${cat}</span></td>
+            <td><strong>${t}</strong></td>
+            <td style="color:var(--grn)"><strong>${r}</strong></td>
+            <td style="color:#D97706"><strong>${p}</strong></td>
+            <td><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar" style="flex:1"><div class="progress-fill" style="width:${t?Math.round(r/t*100):0}%;background:var(--grn)"></div></div><span style="font-size:12px;min-width:32px">${t?Math.round(r/t*100):0}%</span></div></td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+// ── WORKERS ──
+function renderWorkers() {
+  const workers = getDB('ns_workers',[]);
+  const complaints = getDB('ns_complaints',[]);
+  return `
+  <div class="table-card">
+    <div class="table-header">
+      <h3>Municipal Workers (${workers.length})</h3>
+      <button class="btn btn-sm btn-pri" onclick="addWorkerPrompt()"><i class="fas fa-plus"></i> Add Worker</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Department</th><th>Email</th><th>Assigned Tasks</th><th>Completed</th></tr></thead>
+        <tbody>${workers.map(w=>{
+          const assigned = complaints.filter(c=>c.assignedTo===w.id).length;
+          const completed = complaints.filter(c=>c.assignedTo===w.id&&c.status==='Resolved').length;
+          return `<tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="user-avatar" style="width:32px;height:32px;font-size:12px">${w.name.split(' ').map(x=>x[0]).join('').substring(0,2)}</div>
+                ${w.name}
+              </div>
+            </td>
+            <td><span class="badge badge-category">${w.dept}</span></td>
+            <td style="font-size:12px">${w.email}</td>
+            <td><strong>${assigned}</strong></td>
+            <td><strong style="color:var(--grn)">${completed}</strong></td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function addWorkerPrompt() {
+  const modal = document.createElement('div');
+  modal.className = 'modal-bg show'; modal.id = 'addWorkerModal';
+  modal.innerHTML = `<div class="modal">
+    <button class="modal-close" onclick="this.closest('.modal-bg').remove()"><i class="fas fa-times"></i></button>
+    <h2 style="font-family:var(--font-d);color:var(--pri)">Add Worker</h2>
+    <div id="aw-err" class="err"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Full Name</label><input type="text" id="aw-name"></div>
+      <div class="form-group"><label>Department</label><input type="text" id="aw-dept" placeholder="e.g. Roads"></div>
+    </div>
+    <div class="form-group"><label>Email</label><input type="email" id="aw-email"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="aw-pass"></div>
+    <button class="btn btn-pri" style="width:100%" onclick="saveNewWorker()">Add Worker</button>
+  </div>`;
+  document.body.appendChild(modal);
+}
+
+function saveNewWorker() {
+  const name = document.getElementById('aw-name').value.trim();
+  const dept = document.getElementById('aw-dept').value.trim();
+  const email = document.getElementById('aw-email').value.trim();
+  const pass = document.getElementById('aw-pass').value;
+  const errEl = document.getElementById('aw-err');
+  if (!name||!dept||!email||!pass) { errEl.textContent='Fill all fields.'; errEl.classList.add('show'); return; }
+  const workers = getDB('ns_workers',[]);
+  workers.push({ id:'w'+Date.now(), name, dept, email, pass, role:'worker' });
+  setDB('ns_workers', workers);
+  document.getElementById('addWorkerModal').remove();
+  toast('Worker added!', 'success');
+  renderView('manage-workers');
+}
+
+// ── WORKER VIEW ──
+function renderWorkerView() {
+  const complaints = getDB('ns_complaints',[]).filter(c => c.assignedTo === currentUser.id);
+  const active = complaints.filter(c => c.status !== 'Resolved');
+  const done = complaints.filter(c => c.status === 'Resolved');
+  return `
+  <div class="cards-row" style="grid-template-columns:repeat(3,1fr)">
+    <div class="kpi-card"><div class="kpi-lbl">Assigned</div><div class="kpi-num">${complaints.length}</div></div>
+    <div class="kpi-card"><div class="kpi-lbl">Active</div><div class="kpi-num" style="color:var(--org)">${active.length}</div></div>
+    <div class="kpi-card"><div class="kpi-lbl">Completed</div><div class="kpi-num" style="color:var(--grn)">${done.length}</div></div>
+  </div>
+  <div class="table-card">
+    <div class="table-header"><h3>My Assigned Tasks</h3></div>
+    <div class="table-wrap">
+      ${active.length ? `<table>
+        <thead><tr><th>ID</th><th>Title</th><th>Category</th><th>Location</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>${active.map(c=>`<tr>
+          <td><code style="font-size:11px;background:var(--gray-1);padding:2px 6px;border-radius:4px">${c.id}</code></td>
+          <td>${c.title}</td>
+          <td><span class="badge badge-category">${c.category}</span></td>
+          <td style="font-size:12px">${c.location}</td>
+          <td style="font-size:12px">${c.date}</td>
+          <td>${statusBadge(c.status)}</td>
+          <td><button class="btn btn-grn btn-sm" onclick="markResolved('${c.id}')"><i class="fas fa-check"></i> Mark Resolved</button></td>
+        </tr>`).join('')}</tbody>
+      </table>` : `<div class="empty-state"><i class="fas fa-check-circle" style="color:var(--grn)"></i><p>All tasks completed! Great work.</p></div>`}
+    </div>
+  </div>`;
+}
+
+function markResolved(id) {
+  if (!confirm('Mark this complaint as resolved?')) return;
+  const complaints = getDB('ns_complaints',[]);
+  const idx = complaints.findIndex(c => c.id === id);
+  if (idx < 0) return;
+  complaints[idx].status = 'Resolved';
+  complaints[idx].remarks = 'Resolved by field worker ' + currentUser.name;
+  complaints[idx].history = complaints[idx].history || [];
+  complaints[idx].history.push({ status: 'Resolved', date: new Date().toISOString().split('T')[0], note: 'Marked resolved by worker.' });
+  setDB('ns_complaints', complaints);
+  toast('Complaint marked as resolved!', 'success');
+  renderView('worker-dashboard');
+}
+
+// ──────────────────────────────────────────────────────────
+// CHARTS
+// ──────────────────────────────────────────────────────────
+function initCharts() {
+  setTimeout(() => {
+    const complaints = getDB('ns_complaints',[]).filter(c => c.userId === currentUser?.id);
+    const counts = STATUSES.map(s => complaints.filter(c => c.status === s).length);
+    const el = document.getElementById('citizenPie');
+    if (!el) return;
+    new Chart(el, {
+      type: 'doughnut',
+      data: { labels: STATUSES, datasets: [{ data: counts, backgroundColor: ['#FCD34D','#93C5FD','#A5B4FC','#6EE7B7'], borderWidth: 0 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 11 } } } } }
+    });
+  }, 100);
+}
+
+function initAdminCharts() {
+  setTimeout(() => {
+    const complaints = getDB('ns_complaints',[]);
+    const pie = document.getElementById('adminPie');
+    const bar = document.getElementById('adminBar');
+    if (pie) new Chart(pie, {
+      type: 'doughnut',
+      data: { labels: STATUSES, datasets: [{ data: STATUSES.map(s=>complaints.filter(c=>c.status===s).length), backgroundColor: ['#FCD34D','#93C5FD','#A5B4FC','#6EE7B7'], borderWidth: 0 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 11 } } } } }
+    });
+    if (bar) new Chart(bar, {
+      type: 'bar',
+      data: { labels: CATEGORIES.map(c=>c.split(' ')[0]), datasets: [{ label: 'Complaints', data: CATEGORIES.map(c=>complaints.filter(x=>x.category===c).length), backgroundColor: '#2E86C1', borderRadius: 4 }] },
+      options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { font: { size: 10 } } }, y: { beginAtZero: true, ticks: { precision: 0 } } }, plugins: { legend: { display: false } } }
+    });
+  }, 100);
+}
+
+function initFullCharts() {
+  setTimeout(() => {
+    const complaints = getDB('ns_complaints',[]);
+    const fullBar = document.getElementById('fullBar');
+    const fullPie = document.getElementById('fullPie');
+    const trendLine = document.getElementById('trendLine');
+
+    if (fullBar) new Chart(fullBar, {
+      type: 'bar',
+      data: { labels: CATEGORIES, datasets: [{ label: 'Total', data: CATEGORIES.map(c=>complaints.filter(x=>x.category===c).length), backgroundColor: '#2E86C1', borderRadius: 4 }, { label: 'Resolved', data: CATEGORIES.map(c=>complaints.filter(x=>x.category===c&&x.status==='Resolved').length), backgroundColor: '#1E8449', borderRadius: 4 }] },
+      options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { font: { size: 10 }, maxRotation: 30 } }, y: { beginAtZero: true, ticks: { precision: 0 } } }, plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 11 } } } } }
+    });
+
+    if (fullPie) new Chart(fullPie, {
+      type: 'doughnut',
+      data: { labels: STATUSES, datasets: [{ data: STATUSES.map(s=>complaints.filter(c=>c.status===s).length), backgroundColor: ['#FCD34D','#93C5FD','#A5B4FC','#6EE7B7'], borderWidth: 0 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } } }
+    });
+
+    if (trendLine) {
+      const months = [];
+      const now = new Date();
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        months.push({ label: d.toLocaleDateString('en-IN',{month:'short', year:'2-digit'}), year: d.getFullYear(), month: d.getMonth() });
+      }
+      new Chart(trendLine, {
+        type: 'line',
+        data: { labels: months.map(m=>m.label), datasets: [
+          { label: 'Registered', data: months.map(m=>complaints.filter(c=>{ const cd=new Date(c.date); return cd.getFullYear()===m.year&&cd.getMonth()===m.month; }).length), borderColor: '#2E86C1', backgroundColor: 'rgba(46,134,193,0.1)', fill: true, tension: 0.4 },
+          { label: 'Resolved', data: months.map(m=>complaints.filter(c=>c.status==='Resolved'&&(()=>{ const cd=new Date(c.date); return cd.getFullYear()===m.year&&cd.getMonth()===m.month; })()).length), borderColor: '#1E8449', backgroundColor: 'rgba(30,132,73,0.1)', fill: true, tension: 0.4 }
+        ]},
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }, plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 11 } } } } }
+      });
+    }
+  }, 100);
+}
+
+// ──────────────────────────────────────────────────────────
+// HELPERS
+// ──────────────────────────────────────────────────────────
+function statusBadge(s) {
+  const map = { 'Pending': 'badge-pending', 'Assigned': 'badge-assigned', 'In Progress': 'badge-inprogress', 'Resolved': 'badge-resolved' };
+  const icon = { 'Pending': 'fa-clock', 'Assigned': 'fa-user-check', 'In Progress': 'fa-spinner', 'Resolved': 'fa-check-circle' };
+  return `<span class="badge ${map[s]||''}"><i class="fas ${icon[s]||'fa-circle'}"></i> ${s}</span>`;
+}
+
+function getCitizenName(id) {
+  const u = getDB('ns_users',[]).find(u => u.id === id);
+  return u ? u.name : 'Unknown';
+}
+
+function toast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show ' + (type||'');
+  setTimeout(() => t.className = '', 3500);
+}
+
+function toggleDark() {
+  darkMode = !darkMode;
+  document.body.classList.toggle('dark', darkMode);
+  document.getElementById('darkBtn').innerHTML = darkMode ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('show');
+}
+
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('show');
+}
+
+// ──────────────────────────────────────────────────────────
+// INIT
+// ──────────────────────────────────────────────────────────
+initDB();
+</script>
+</body>
+</html>
